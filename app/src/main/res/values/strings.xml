@@ -7,6 +7,7 @@
     <string name="vincula_ayuda">Escribe el código de un solo uso que te dieron. Vence en 10 minutos.</string>
     <string name="desbloquear">Desbloquear</string>
     <string name="desbloquea_ayuda">Usa tu huella o el PIN de tu cel.</string>
+    <string name="buscar_actualizacion">Buscar actualización</string>
     <string name="sesiones">Sesiones</string>
     <string name="desvincular">Desvincular este cel</string>
     <string name="sin_sesiones">No hay sesiones abiertas en las laptops.</string>

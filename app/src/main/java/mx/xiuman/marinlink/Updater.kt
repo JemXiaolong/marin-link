@@ -66,16 +66,11 @@ class Updater(context: Context) {
 
     fun dueForCheck(): Boolean = System.currentTimeMillis() - prefs.getLong(KEY_CHECKED_AT, 0) >= CHECK_EVERY_MILLIS
 
-    /** The newer release, or null when this build is the latest (or the feed is unreachable). */
+    /** The newer release, or null when this build is the latest; IOException when the feed is unreachable. */
     suspend fun check(): UpdateManifest? = withContext(Dispatchers.IO) {
-        val body = try {
-            http.newCall(Request.Builder().url(LATEST + MANIFEST).build()).execute().use {
-                if (!it.isSuccessful) return@withContext null
-                it.body.string()
-            }
-        } catch (e: IOException) {
-            Log.w(TAG, "Could not reach the update feed", e)
-            return@withContext null
+        val body = http.newCall(Request.Builder().url(LATEST + MANIFEST).build()).execute().use {
+            if (!it.isSuccessful) throw IOException("HTTP ${it.code}")
+            it.body.string()
         }
         prefs.edit { putLong(KEY_CHECKED_AT, System.currentTimeMillis()) }
         UpdateManifest.parse(body)?.takeIf { it.versionCode > installedVersionCode }
@@ -143,7 +138,6 @@ class Updater(context: Context) {
     companion object {
         const val LATEST = "https://github.com/JemXiaolong/marin-link/releases/latest/download/"
         private const val MANIFEST = "update.json"
-        private const val TAG = "Updater"
         private const val PREFS = "updates"
         private const val KEY_CHECKED_AT = "checked_at"
         private const val CHECK_EVERY_MILLIS = 3L * 60 * 60 * 1000

@@ -15,6 +15,7 @@ import mx.xiuman.marinlink.databinding.ActivityLoginBinding
 class LoginActivity : AppCompatActivity() {
     private lateinit var ui: ActivityLoginBinding
     private lateinit var api: Api
+    private val updates by lazy { UpdateDialog(this) }
     private var busy = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,8 +33,11 @@ class LoginActivity : AppCompatActivity() {
         }
         // Back must not uncover the locked screen below.
         onBackPressedDispatcher.addCallback(this) { moveTaskToBack(true) }
+        ui.toolbar.menu.add(0, 1, 0, R.string.buscar_actualizacion)
+        ui.toolbar.setOnMenuItemClickListener { updates.check(manual = true); true }
         show()
-        if (api.device != null) submit()
+        // Paired, the fingerprint comes first and the session list looks for updates.
+        if (api.device != null) submit() else updates.check(manual = false, always = true)
     }
 
     override fun onDestroy() {
