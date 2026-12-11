@@ -24,6 +24,7 @@ import org.json.JSONObject
 class SessionsActivity : AppCompatActivity() {
     private lateinit var ui: ActivitySessionsBinding
     private lateinit var api: Api
+    private val updater by lazy { Updater(this) }
     private val adapter = Adapter()
     private var hosts: List<Pair<String, String>> = emptyList()
 
@@ -34,10 +35,12 @@ class SessionsActivity : AppCompatActivity() {
         setContentView(ui.root)
         ui.toolbar.subtitle = api.userName
         ui.toolbar.menu.add(0, 1, 0, "Nueva sesión de Claude")
-        ui.toolbar.menu.add(0, 2, 1, getString(R.string.salir))
+        ui.toolbar.menu.add(0, 3, 1, "Buscar actualización")
+        ui.toolbar.menu.add(0, 2, 2, getString(R.string.salir))
         ui.toolbar.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> askNewSession()
+                3 -> lifecycleScope.launch { checkUpdate(manual = true) }
                 2 -> lifecycleScope.launch {
                     api.logout()
                     startActivity(Intent(this@SessionsActivity, LoginActivity::class.java))
@@ -46,6 +49,7 @@ class SessionsActivity : AppCompatActivity() {
             }
             true
         }
+        lifecycleScope.launch { if (updater.dueForCheck()) checkUpdate(manual = false) }
         ui.lista.layoutManager = LinearLayoutManager(this)
         ui.lista.adapter = adapter
         lifecycleScope.launch {
@@ -87,6 +91,49 @@ class SessionsActivity : AppCompatActivity() {
                 finish()
             } else {
                 ui.toolbar.subtitle = e.message
+            }
+        }
+    }
+
+    private suspend fun checkUpdate(manual: Boolean) {
+        val manifest = updater.check()
+        if (manifest == null) {
+            if (manual) Toast.makeText(this, "Ya tienes la versión más nueva.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Marin Link ${manifest.versionName}")
+            .setMessage("Hay una versión nueva. ¿La instalo?")
+            .setPositiveButton("Actualizar") { _, _ -> install(manifest) }
+            .setNegativeButton("Después", null)
+            .show()
+    }
+
+    private fun install(manifest: UpdateManifest) {
+        if (!updater.canInstall()) {
+            Toast.makeText(this, "Permite instalar apps de Marin Link y vuelve a tocar Actualizar.", Toast.LENGTH_LONG).show()
+            startActivity(
+                Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                    .setData(android.net.Uri.parse("package:$packageName")),
+            )
+            return
+        }
+        val progress = com.google.android.material.progressindicator.LinearProgressIndicator(this).apply {
+            max = 100
+            setPadding(48, 24, 48, 0)
+        }
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("Descargando ${manifest.versionName}…")
+            .setView(progress)
+            .setCancelable(false)
+            .show()
+        lifecycleScope.launch {
+            try {
+                updater.install(manifest) { percent -> runOnUiThread { progress.progress = percent } }
+            } catch (e: java.io.IOException) {
+                Toast.makeText(this@SessionsActivity, e.message ?: "No se pudo descargar.", Toast.LENGTH_LONG).show()
+            } finally {
+                dialog.dismiss()
             }
         }
     }

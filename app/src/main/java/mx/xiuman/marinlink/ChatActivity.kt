@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import mx.xiuman.marinlink.databinding.ActivityChatBinding
@@ -34,6 +35,7 @@ class ChatActivity : AppCompatActivity() {
     private val tools = mutableMapOf<String, Item.Tool>()
     private val seen = mutableSetOf<String>()
     private val adapter = Adapter()
+    private var fastUntil = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,15 +52,12 @@ class ChatActivity : AppCompatActivity() {
         ui.mensajes.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
         ui.mensajes.adapter = adapter
         ui.enviar.setOnClickListener { send() }
-        ui.op1.setOnClickListener { pressKey("1") }
-        ui.op2.setOnClickListener { pressKey("2") }
-        ui.op3.setOnClickListener { pressKey("3") }
         ui.esc.setOnClickListener { pressKey("Escape") }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
                     poll()
-                    delay(2000)
+                    delay(if (System.currentTimeMillis() < fastUntil) 800 else 2000)
                 }
             }
         }
@@ -78,7 +77,7 @@ class ChatActivity : AppCompatActivity() {
                 adapter.notifyDataSetChanged()
                 ui.mensajes.scrollToPosition(items.size - 1)
             }
-            showState(data.optString("estado"), data.optString("pantalla"))
+            showState(data.optString("estado"), data.optString("pantalla"), data.optJSONObject("menu"))
         } catch (e: ApiException) {
             ui.toolbar.subtitle = e.message
         }
@@ -96,7 +95,12 @@ class ChatActivity : AppCompatActivity() {
         if (!seen.add(id)) return
         val time = Format.iso(e.optString("ts"))
         when (e.optString("tipo")) {
-            "usuario" -> items += Item.Msg(e.optString("texto"), mine = true, time = time)
+            "usuario" -> {
+                val text = e.optString("texto")
+                val pending = items.indexOfFirst { it is Item.Msg && it.pending != null && it.text.trim() == text.trim() }
+                if (pending >= 0) items.removeAt(pending)
+                items += Item.Msg(text, mine = true, time = time)
+            }
             "claude" -> items += Item.Msg(e.optString("texto"), mine = false, time = time)
             "sistema" -> items += Item.System(e.optString("texto"))
             "herramienta" -> Item.Tool(e.optString("nombre"), e.optString("texto")).also {
@@ -110,27 +114,67 @@ class ChatActivity : AppCompatActivity() {
         }
     }
 
-    private fun showState(state: String, screen: String) {
+    private var shownMenu: String? = null
+
+    private fun showState(state: String, screen: String, menu: JSONObject?) {
         ui.toolbar.subtitle = "${intent.getStringExtra("etiqueta")} · ${Format.state(state)}"
         ui.trabajando.isVisible = state == "working" || state == "busy"
         ui.permiso.isVisible = state == "waiting"
-        if (state == "waiting") ui.pantalla.text = screen.lines().takeLast(12).joinToString("\n")
+        if (state != "waiting") {
+            shownMenu = null
+            return
+        }
+        // A menu Claude shows (permission, resume, choices) becomes a list to tap; anything
+        // else falls back to the last lines of the screen.
+        val key = menu?.toString() ?: screen
+        if (key == shownMenu) return
+        shownMenu = key
+        ui.opciones.removeAllViews()
+        if (menu == null) {
+            ui.pregunta.isVisible = false
+            ui.pantalla.isVisible = true
+            ui.pantalla.text = screen.lines().takeLast(12).joinToString("\n")
+            return
+        }
+        ui.pantalla.isVisible = false
+        val question = menu.optString("pregunta")
+        ui.pregunta.isVisible = question.isNotBlank()
+        ui.pregunta.text = question
+        val options = menu.getJSONArray("opciones")
+        for (i in 0 until options.length()) {
+            val option = options.getJSONObject(i)
+            val digit = option.getString("tecla")
+            val button = layoutInflater.inflate(R.layout.item_opcion, ui.opciones, false) as MaterialButton
+            button.text = "$digit. ${option.getString("texto")}"
+            if (option.optBoolean("actual")) button.strokeColor = ContextCompat.getColorStateList(this, R.color.x_verde)
+            button.setOnClickListener {
+                ui.opciones.removeAllViews()
+                ui.pregunta.text = "Enviando tu respuesta…"
+                pressKey(digit)
+            }
+            ui.opciones.addView(button)
+        }
     }
 
     private fun send() {
         val text = ui.texto.text?.toString()?.trim().orEmpty()
         if (text.isEmpty()) return
-        ui.enviar.isEnabled = false
+        // Optimistic: the bubble shows at once and the box is free again; the API call runs behind.
+        ui.texto.setText("")
+        val bubble = Item.Msg(text, mine = true, time = "", pending = "Enviando…")
+        items += bubble
+        adapter.notifyItemInserted(items.size - 1)
+        ui.mensajes.scrollToPosition(items.size - 1)
+        fastUntil = System.currentTimeMillis() + 90_000
         lifecycleScope.launch {
-            try {
+            bubble.pending = try {
                 api.send(host, session, text)
-                ui.texto.setText("")
-                poll()
+                "Enviado ✓"
             } catch (e: ApiException) {
-                Toast.makeText(this@ChatActivity, e.message, Toast.LENGTH_LONG).show()
-            } finally {
-                ui.enviar.isEnabled = true
+                "No se envió: ${e.message}"
             }
+            val index = items.indexOf(bubble)
+            if (index >= 0) adapter.notifyItemChanged(index)
         }
     }
 
@@ -138,7 +182,9 @@ class ChatActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 api.key(host, session, key)
-                delay(500)
+                fastUntil = System.currentTimeMillis() + 90_000
+                shownMenu = null
+                delay(400)
                 poll()
             } catch (e: ApiException) {
                 Toast.makeText(this@ChatActivity, e.message, Toast.LENGTH_LONG).show()
@@ -147,7 +193,7 @@ class ChatActivity : AppCompatActivity() {
     }
 
     private sealed interface Item {
-        data class Msg(val text: String, val mine: Boolean, val time: String) : Item
+        class Msg(val text: String, val mine: Boolean, val time: String, var pending: String? = null) : Item
         data class System(val text: String) : Item
         class Tool(val name: String, val summary: String) : Item {
             var result: String? = null
@@ -180,7 +226,7 @@ class ChatActivity : AppCompatActivity() {
                 is Item.Msg -> {
                     val b = ItemMsgBinding.bind(holder.itemView)
                     b.texto.text = item.text
-                    b.hora.text = item.time
+                    b.hora.text = item.pending ?: item.time
                     val params = b.burbuja.layoutParams as FrameLayout.LayoutParams
                     params.gravity = if (item.mine) Gravity.END else Gravity.START
                     b.burbuja.layoutParams = params
