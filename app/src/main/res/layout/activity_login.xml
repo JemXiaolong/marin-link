@@ -14,32 +14,25 @@
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="4dp" android:text="@string/login_sub"
             android:textColor="@color/x_muted" android:textSize="15sp" />
-        <com.google.android.material.textfield.TextInputLayout
+        <TextView android:id="@+id/ayuda" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="40dp"
+            android:gravity="center" android:textColor="@color/x_mineral" android:textSize="16sp" />
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/codigoCaja"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="40dp" android:hint="@string/login_user">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/login"
+            android:layout_marginTop="20dp" android:hint="@string/codigo">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/codigo"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:inputType="textEmailAddress" android:importantForAutofill="yes"
-                android:autofillHints="username" />
-        </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:hint="@string/login_pass"
-            app:endIconMode="password_toggle"
-            xmlns:app="http://schemas.android.com/apk/res-auto">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/password"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:inputType="textPassword" android:autofillHints="password"
-                android:imeOptions="actionDone" />
+                android:inputType="textCapCharacters|textNoSuggestions|textVisiblePassword"
+                android:importantForAutofill="no" android:fontFamily="monospace"
+                android:textSize="20sp" android:maxLength="20" android:imeOptions="actionDone" />
         </com.google.android.material.textfield.TextInputLayout>
         <TextView android:id="@+id/error" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="12dp"
             android:textColor="#FF8A80" android:visibility="gone" />
         <com.google.android.material.button.MaterialButton android:id="@+id/entrar"
             android:layout_width="match_parent" android:layout_height="56dp"
-            android:layout_marginTop="20dp" android:text="@string/login_go" android:textSize="16sp" />
+            android:layout_marginTop="20dp" android:text="@string/vincular" android:textSize="16sp" />
         <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/progress"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="12dp" android:indeterminate="true" android:visibility="invisible" />

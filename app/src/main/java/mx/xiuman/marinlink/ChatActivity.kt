@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -24,7 +23,7 @@ import mx.xiuman.marinlink.databinding.ItemToolBinding
 import org.json.JSONObject
 
 /** One Claude session as a chat: its transcript, its state, and a box to write to it. */
-class ChatActivity : AppCompatActivity() {
+class ChatActivity : LockedActivity() {
     private lateinit var ui: ActivityChatBinding
     private lateinit var api: Api
     private lateinit var host: String
@@ -79,7 +78,7 @@ class ChatActivity : AppCompatActivity() {
             }
             showState(data.optString("estado"), data.optString("pantalla"), data.optJSONObject("menu"))
         } catch (e: ApiException) {
-            ui.toolbar.subtitle = e.message
+            if (e.code == 401) lock() else ui.toolbar.subtitle = e.message
         }
     }
 
@@ -171,6 +170,7 @@ class ChatActivity : AppCompatActivity() {
                 api.send(host, session, text)
                 "Enviado ✓"
             } catch (e: ApiException) {
+                if (ui.texto.text.isNullOrEmpty()) ui.texto.setText(text) // nothing to retype
                 "No se envió: ${e.message}"
             }
             val index = items.indexOf(bubble)

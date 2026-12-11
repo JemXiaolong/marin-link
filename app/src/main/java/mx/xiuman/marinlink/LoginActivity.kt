@@ -2,56 +2,92 @@ package mx.xiuman.marinlink
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
 import android.view.inputmethod.EditorInfo
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isInvisible
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import mx.xiuman.marinlink.databinding.ActivityLoginBinding
 
-/** Odoo login; skipped while the stored token is still valid. */
+/** The door: pairs the phone with a single-use code the first time, then unlocks with fingerprint or PIN. */
 class LoginActivity : AppCompatActivity() {
     private lateinit var ui: ActivityLoginBinding
     private lateinit var api: Api
+    private var busy = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         api = Api(this)
-        if (api.token != null) {
-            openSessions()
+        if (Session.token != null) {
+            enter()
             return
         }
         ui = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(ui.root)
         ui.entrar.setOnClickListener { submit() }
-        ui.password.setOnEditorActionListener { _, action, _ ->
+        ui.codigo.setOnEditorActionListener { _, action, _ ->
             (action == EditorInfo.IME_ACTION_DONE).also { if (it) submit() }
         }
+        // Back must not uncover the locked screen below.
+        onBackPressedDispatcher.addCallback(this) { moveTaskToBack(true) }
+        show()
+        if (api.device != null) submit()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (isFinishing) Session.locking = false
+    }
+
+    private fun show() {
+        val paired = api.device != null
+        ui.codigoCaja.isVisible = !paired
+        ui.ayuda.setText(if (paired) R.string.desbloquea_ayuda else R.string.vincula_ayuda)
+        ui.entrar.setText(if (paired) R.string.desbloquear else R.string.vincular)
     }
 
     private fun submit() {
-        val login = ui.login.text?.toString()?.trim().orEmpty()
-        val password = ui.password.text?.toString().orEmpty()
-        if (login.isEmpty() || password.isEmpty()) return
-        ui.error.visibility = View.GONE
-        ui.progress.visibility = View.VISIBLE
+        val code = ui.codigo.text?.toString().orEmpty().uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }
+        if (busy || (api.device == null && code.isEmpty())) return
+        busy = true
+        ui.error.isVisible = false
+        ui.progress.isInvisible = false
         ui.entrar.isEnabled = false
         lifecycleScope.launch {
             try {
-                api.login(login, password)
-                openSessions()
+                if (api.device == null) {
+                    api.pair(this@LoginActivity, code)
+                    show()
+                }
+                api.unlock(this@LoginActivity)
+                enter()
             } catch (e: ApiException) {
-                ui.error.text = e.message
-                ui.error.visibility = View.VISIBLE
+                fail(e.message)
+            } catch (e: UnlockException) {
+                if (e.lost) api.forget()
+                fail(e.message)
             } finally {
-                ui.progress.visibility = View.INVISIBLE
+                busy = false
+                ui.progress.isInvisible = true
                 ui.entrar.isEnabled = true
             }
         }
     }
 
-    private fun openSessions() {
-        startActivity(Intent(this, SessionsActivity::class.java))
+    private fun fail(message: String?) {
+        show()
+        ui.error.text = message
+        ui.error.isVisible = true
+    }
+
+    private fun enter() {
+        if (!intent.getBooleanExtra(RETURN, false)) startActivity(Intent(this, SessionsActivity::class.java))
         finish()
+    }
+
+    companion object {
+        const val RETURN = "volver"
     }
 }

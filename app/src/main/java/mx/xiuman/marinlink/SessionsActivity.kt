@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -21,7 +20,7 @@ import mx.xiuman.marinlink.databinding.ItemSessionBinding
 import org.json.JSONObject
 
 /** Chat list: the Claude sessions of every laptop, grouped by computer. */
-class SessionsActivity : AppCompatActivity() {
+class SessionsActivity : LockedActivity() {
     private lateinit var ui: ActivitySessionsBinding
     private lateinit var api: Api
     private val updater by lazy { Updater(this) }
@@ -36,16 +35,12 @@ class SessionsActivity : AppCompatActivity() {
         ui.toolbar.subtitle = api.userName
         ui.toolbar.menu.add(0, 1, 0, "Nueva sesión de Claude")
         ui.toolbar.menu.add(0, 3, 1, "Buscar actualización")
-        ui.toolbar.menu.add(0, 2, 2, getString(R.string.salir))
+        ui.toolbar.menu.add(0, 2, 2, getString(R.string.desvincular))
         ui.toolbar.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> askNewSession()
                 3 -> lifecycleScope.launch { checkUpdate(manual = true) }
-                2 -> lifecycleScope.launch {
-                    api.logout()
-                    startActivity(Intent(this@SessionsActivity, LoginActivity::class.java))
-                    finish()
-                }
+                2 -> askUnpair()
             }
             true
         }
@@ -62,8 +57,28 @@ class SessionsActivity : AppCompatActivity() {
         }
     }
 
+    private fun askUnpair() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.desvincular)
+            .setMessage("Para volver a entrar vas a necesitar un código nuevo.")
+            .setPositiveButton("Desvincular") { _, _ ->
+                lifecycleScope.launch {
+                    try {
+                        api.unpair()
+                        startActivity(Intent(this@SessionsActivity, LoginActivity::class.java))
+                        finish()
+                    } catch (e: ApiException) {
+                        Toast.makeText(this@SessionsActivity, e.message, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
     private suspend fun refresh() {
         try {
+            ui.toolbar.subtitle = api.userName
             val data = api.sessions()
             val rows = mutableListOf<Row>()
             val seen = mutableListOf<Pair<String, String>>()
@@ -87,8 +102,7 @@ class SessionsActivity : AppCompatActivity() {
             ui.vacio.isVisible = rows.none { it is Row.Session }
         } catch (e: ApiException) {
             if (e.code == 401) {
-                startActivity(Intent(this, LoginActivity::class.java))
-                finish()
+                lock()
             } else {
                 ui.toolbar.subtitle = e.message
             }
@@ -205,7 +219,7 @@ class SessionsActivity : AppCompatActivity() {
                     val name = s.optString("nombre")
                     val state = s.optString("estado")
                     b.nombre.text = name
-                    b.avatar.text = row.label
+                    b.avatar.text = row.label.take(1)
                     b.ultimo.text = s.optString("ultimo")
                     b.estado.text = Format.state(state)
                     b.estado.setTextColor(Format.stateColor(this@SessionsActivity, state))

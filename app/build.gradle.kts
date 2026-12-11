@@ -17,10 +17,10 @@ android {
 
     defaultConfig {
         applicationId = "mx.xiuman.marinlink"
-        minSdk = 29
+        minSdk = 30
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.3.0"
         buildConfigField("String", "API_BASE", "\"https://agromarin.mx/marin-link/api\"")
     }
 

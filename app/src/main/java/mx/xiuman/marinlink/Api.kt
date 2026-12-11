@@ -1,6 +1,8 @@
 package mx.xiuman.marinlink
 
+import android.app.Activity
 import android.content.Context
+import android.os.Build
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -14,28 +16,59 @@ import java.util.concurrent.TimeUnit
 /** Error the API answered (or a network failure), with the message to show as is. */
 class ApiException(val code: Int, message: String) : Exception(message)
 
-/** Client of marin-link-api: the token lives in the app's private preferences. */
+/** Client of marin-link-api. The phone stores its device id; the session token is only in [Session]. */
 class Api(context: Context) {
     private val prefs = context.getSharedPreferences("marin_link", Context.MODE_PRIVATE)
     private val json = "application/json; charset=utf-8".toMediaType()
 
-    var token: String?
-        get() = prefs.getString("token", null)
-        private set(value) = prefs.edit().putString("token", value).apply()
-
-    var userName: String?
-        get() = prefs.getString("nombre", null)
-        private set(value) = prefs.edit().putString("nombre", value).apply()
-
-    suspend fun login(login: String, password: String) {
-        val res = call("POST", "/login", JSONObject().put("login", login).put("password", password), auth = false)
-        token = res.getString("token")
-        userName = res.optString("nombre", login)
+    init {
+        if (prefs.contains("token")) prefs.edit().clear().apply() // up to 0.2.0: password login
     }
 
-    suspend fun logout() {
-        runCatching { call("POST", "/logout", JSONObject()) }
+    val device: String? get() = prefs.getString("dispositivo", null)
+    val userName: String? get() = prefs.getString("nombre", null)
+
+    suspend fun pair(activity: Activity, code: String) {
+        val key = withContext(Dispatchers.Default) { DeviceKey.create() }
+        val signature = DeviceKey.sign(activity, "Vincular este cel", "marin-link:vincular:$code")
+        val res = call(
+            "POST",
+            "/vincular",
+            JSONObject().put("codigo", code).put("llave", key).put("firma", signature)
+                .put("modelo", "${Build.MANUFACTURER} ${Build.MODEL}"),
+            auth = false,
+        )
+        prefs.edit().putString("dispositivo", res.getString("dispositivo")).putString("nombre", res.getString("nombre")).apply()
+    }
+
+    suspend fun unlock(activity: Activity) {
+        val id = device ?: return
+        try {
+            val challenge = call("POST", "/reto", JSONObject().put("dispositivo", id), auth = false).getString("reto")
+            val signature = DeviceKey.sign(activity, "Desbloquear Marin Link", "marin-link:abrir:$id:$challenge")
+            val res = call(
+                "POST",
+                "/abrir",
+                JSONObject().put("dispositivo", id).put("reto", challenge).put("firma", signature),
+                auth = false,
+            )
+            Session.open(res.getString("token"), res.getLong("segundos"))
+        } catch (e: ApiException) {
+            if (e.code == 403) forget()
+            throw e
+        }
+    }
+
+    /** Unpair on the server, then drop the key; offline it fails, so the server never keeps a phone we forgot. */
+    suspend fun unpair() {
+        call("POST", "/desvincular", JSONObject())
+        forget()
+    }
+
+    fun forget() {
+        Session.close()
         prefs.edit().clear().apply()
+        DeviceKey.delete()
     }
 
     suspend fun sessions(): JSONObject = call("GET", "/sesiones")
@@ -57,14 +90,17 @@ class Api(context: Context) {
     private suspend fun call(method: String, path: String, body: JSONObject? = null, auth: Boolean = true): JSONObject =
         withContext(Dispatchers.IO) {
             val builder = Request.Builder().url(BuildConfig.API_BASE + path)
-            if (auth) token?.let { builder.header("Authorization", "Bearer $it") }
+            if (auth) {
+                val token = Session.token ?: throw ApiException(401, "Desbloquea la app.")
+                builder.header("Authorization", "Bearer $token")
+            }
             if (method == "POST") builder.post((body ?: JSONObject()).toString().toRequestBody(json))
             try {
                 http.newCall(builder.build()).execute().use { resp ->
                     val text = resp.body.string()
                     val data = runCatching { JSONObject(text) }.getOrElse { JSONObject() }
                     if (!resp.isSuccessful) {
-                        if (resp.code == 401 && auth) prefs.edit().clear().apply()
+                        if (resp.code == 401 && auth) Session.close()
                         throw ApiException(resp.code, data.optString("error", "Error ${resp.code}"))
                     }
                     data

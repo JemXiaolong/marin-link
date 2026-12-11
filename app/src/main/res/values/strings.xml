@@ -2,11 +2,13 @@
 <resources>
     <string name="app_name">Marin Link</string>
     <string name="login_sub">Tus sesiones de Claude, desde el cel</string>
-    <string name="login_user">Usuario de Odoo</string>
-    <string name="login_pass">Contraseña</string>
-    <string name="login_go">Entrar</string>
+    <string name="codigo">Código de vinculación</string>
+    <string name="vincular">Vincular este cel</string>
+    <string name="vincula_ayuda">Escribe el código de un solo uso que te dieron. Vence en 10 minutos.</string>
+    <string name="desbloquear">Desbloquear</string>
+    <string name="desbloquea_ayuda">Usa tu huella o el PIN de tu cel.</string>
     <string name="sesiones">Sesiones</string>
-    <string name="salir">Cerrar sesión</string>
+    <string name="desvincular">Desvincular este cel</string>
     <string name="sin_sesiones">No hay sesiones abiertas en las laptops.</string>
     <string name="escribe">Escríbele a Claude…</string>
     <string name="enviar">Enviar</string>
