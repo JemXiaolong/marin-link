@@ -4,7 +4,6 @@
     <color name="x_verde">#94C13E</color>
     <color name="x_cielo">#1775C9</color>
     <color name="x_clorofila">#009585</color>
-    <color name="x_fertil">#2EB769</color>
     <color name="x_noche">#023E4C</color>
     <color name="x_noche_deep">#01222B</color>
     <color name="x_noche_mid">#035066</color>
@@ -12,8 +11,8 @@
     <color name="x_rocio">#B4D5D6</color>
     <color name="x_mineral">#FCF8F2</color>
     <color name="x_muted">#8FA9B0</color>
-    <color name="burbuja_claude">#0B3644</color>
-    <color name="burbuja_usuario">#94C13E</color>
-    <color name="texto_usuario">#0B1F06</color>
+    <color name="bubble_claude">#0B3644</color>
+    <color name="bubble_user">#94C13E</color>
+    <color name="on_bubble_user">#0B1F06</color>
     <color name="ic_launcher_background">#023E4C</color>
 </resources>

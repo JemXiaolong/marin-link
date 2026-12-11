@@ -25,7 +25,7 @@ object Format {
             "working", "busy" -> R.color.x_neon
             "waiting" -> R.color.x_verde
             else -> R.color.x_muted
-        },
+        }
     )
 
     fun epoch(seconds: Long): String {

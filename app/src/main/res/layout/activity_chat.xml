@@ -1,41 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/raiz" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:id="@+id/container" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@color/x_noche_deep"
     android:fitsSystemWindows="true">
     <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar"
         android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
         android:background="@color/x_noche" app:navigationIcon="?attr/homeAsUpIndicator"
         app:titleTextColor="@color/x_mineral" app:subtitleTextColor="@color/x_muted" />
-    <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/trabajando"
+    <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/working"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:indeterminate="true" android:visibility="gone" app:indicatorColor="@color/x_neon" />
-    <androidx.recyclerview.widget.RecyclerView android:id="@+id/mensajes"
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/messages"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:clipToPadding="false" android:paddingVertical="8dp" />
-    <LinearLayout android:id="@+id/permiso" android:layout_width="match_parent"
+    <LinearLayout android:id="@+id/prompt" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:orientation="vertical"
         android:background="@color/x_noche" android:paddingHorizontal="14dp"
         android:paddingVertical="12dp" android:visibility="gone">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/espera_permiso" android:textColor="@color/x_neon"
+            android:text="@string/waiting_answer" android:textColor="@color/x_neon"
             android:textStyle="bold" />
-        <TextView android:id="@+id/pregunta" android:layout_width="match_parent"
+        <TextView android:id="@+id/question" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="6dp"
             android:textColor="@color/x_mineral" android:textSize="14sp" android:maxLines="8"
             android:ellipsize="end" />
-        <TextView android:id="@+id/pantalla" android:layout_width="match_parent"
+        <TextView android:id="@+id/screen" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="6dp"
             android:fontFamily="monospace" android:maxLines="12" android:textColor="@color/x_rocio"
             android:textSize="11sp" android:visibility="gone" />
-        <LinearLayout android:id="@+id/opciones" android:layout_width="match_parent"
+        <LinearLayout android:id="@+id/options" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="8dp"
             android:orientation="vertical" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/esc"
+        <com.google.android.material.button.MaterialButton android:id="@+id/cancel"
             style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:layout_gravity="end"
-            android:text="Cancelar (Esc)" android:textColor="@color/x_muted" />
+            android:text="@string/cancel" android:textColor="@color/x_muted" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="bottom" android:padding="8dp"
@@ -46,15 +46,15 @@
             app:boxCornerRadiusTopStart="24dp" app:boxCornerRadiusTopEnd="24dp"
             app:boxCornerRadiusBottomStart="24dp" app:boxCornerRadiusBottomEnd="24dp"
             app:hintEnabled="false">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/texto"
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/input"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:hint="@string/escribe" android:inputType="textMultiLine|textCapSentences"
+                android:hint="@string/write_hint" android:inputType="textMultiLine|textCapSentences"
                 android:maxLines="6" android:minHeight="52dp" />
         </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.floatingactionbutton.FloatingActionButton android:id="@+id/enviar"
+        <com.google.android.material.floatingactionbutton.FloatingActionButton android:id="@+id/send"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginStart="8dp" android:contentDescription="@string/enviar"
-            android:src="@drawable/ic_enviar" app:backgroundTint="@color/x_verde"
+            android:layout_marginStart="8dp" android:contentDescription="@string/send"
+            android:src="@drawable/ic_send" app:backgroundTint="@color/x_verde"
             app:fabSize="normal" app:tint="@null" />
     </LinearLayout>
 </LinearLayout>

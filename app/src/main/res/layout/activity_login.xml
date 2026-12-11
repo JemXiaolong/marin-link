@@ -16,16 +16,16 @@
                 android:layout_marginTop="16dp" android:text="@string/app_name"
                 android:textColor="@color/x_mineral" android:textSize="30sp" android:textStyle="bold" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="4dp" android:text="@string/login_sub"
+                android:layout_marginTop="4dp" android:text="@string/tagline"
                 android:textColor="@color/x_muted" android:textSize="15sp" />
-            <TextView android:id="@+id/ayuda" android:layout_width="match_parent"
+            <TextView android:id="@+id/help" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="40dp"
                 android:gravity="center" android:textColor="@color/x_mineral" android:textSize="16sp" />
-            <com.google.android.material.textfield.TextInputLayout android:id="@+id/codigoCaja"
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/codeBox"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="20dp" android:hint="@string/codigo">
-                <com.google.android.material.textfield.TextInputEditText android:id="@+id/codigo"
+                android:layout_marginTop="20dp" android:hint="@string/pairing_code">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/code"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:inputType="textCapCharacters|textNoSuggestions|textVisiblePassword"
                     android:importantForAutofill="no" android:fontFamily="monospace"
@@ -34,9 +34,9 @@
             <TextView android:id="@+id/error" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="12dp"
                 android:textColor="#FF8A80" android:visibility="gone" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/entrar"
+            <com.google.android.material.button.MaterialButton android:id="@+id/enter"
                 android:layout_width="match_parent" android:layout_height="56dp"
-                android:layout_marginTop="20dp" android:text="@string/vincular" android:textSize="16sp" />
+                android:layout_marginTop="20dp" android:text="@string/pair" android:textSize="16sp" />
             <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/progress"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="12dp" android:indeterminate="true" android:visibility="invisible" />

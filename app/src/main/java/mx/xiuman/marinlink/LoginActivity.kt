@@ -27,14 +27,17 @@ class LoginActivity : AppCompatActivity() {
         }
         ui = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(ui.root)
-        ui.entrar.setOnClickListener { submit() }
-        ui.codigo.setOnEditorActionListener { _, action, _ ->
+        ui.enter.setOnClickListener { submit() }
+        ui.code.setOnEditorActionListener { _, action, _ ->
             (action == EditorInfo.IME_ACTION_DONE).also { if (it) submit() }
         }
         // Back must not uncover the locked screen below.
         onBackPressedDispatcher.addCallback(this) { moveTaskToBack(true) }
-        ui.toolbar.menu.add(0, 1, 0, R.string.buscar_actualizacion)
-        ui.toolbar.setOnMenuItemClickListener { updates.check(manual = true); true }
+        ui.toolbar.menu.add(0, 1, 0, R.string.check_update)
+        ui.toolbar.setOnMenuItemClickListener {
+            updates.check(manual = true)
+            true
+        }
         show()
         // Paired, the fingerprint comes first and the session list looks for updates.
         if (api.device != null) submit() else updates.check(manual = false, always = true)
@@ -47,18 +50,18 @@ class LoginActivity : AppCompatActivity() {
 
     private fun show() {
         val paired = api.device != null
-        ui.codigoCaja.isVisible = !paired
-        ui.ayuda.setText(if (paired) R.string.desbloquea_ayuda else R.string.vincula_ayuda)
-        ui.entrar.setText(if (paired) R.string.desbloquear else R.string.vincular)
+        ui.codeBox.isVisible = !paired
+        ui.help.setText(if (paired) R.string.unlock_help else R.string.pair_help)
+        ui.enter.setText(if (paired) R.string.unlock else R.string.pair)
     }
 
     private fun submit() {
-        val code = ui.codigo.text?.toString().orEmpty().uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }
+        val code = ui.code.text?.toString().orEmpty().uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }
         if (busy || (api.device == null && code.isEmpty())) return
         busy = true
         ui.error.isVisible = false
         ui.progress.isInvisible = false
-        ui.entrar.isEnabled = false
+        ui.enter.isEnabled = false
         lifecycleScope.launch {
             try {
                 if (api.device == null) {
@@ -75,7 +78,7 @@ class LoginActivity : AppCompatActivity() {
             } finally {
                 busy = false
                 ui.progress.isInvisible = true
-                ui.entrar.isEnabled = true
+                ui.enter.isEnabled = true
             }
         }
     }

@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Marin Link</string>
-    <string name="login_sub">Tus sesiones de Claude, desde el cel</string>
-    <string name="codigo">Código de vinculación</string>
-    <string name="vincular">Vincular este cel</string>
-    <string name="vincula_ayuda">Escribe el código de un solo uso que te dieron. Vence en 10 minutos.</string>
-    <string name="desbloquear">Desbloquear</string>
-    <string name="desbloquea_ayuda">Usa tu huella o el PIN de tu cel.</string>
-    <string name="buscar_actualizacion">Buscar actualización</string>
-    <string name="sesiones">Sesiones</string>
-    <string name="desvincular">Desvincular este cel</string>
-    <string name="sin_sesiones">No hay sesiones abiertas en las laptops.</string>
-    <string name="escribe">Escríbele a Claude…</string>
-    <string name="enviar">Enviar</string>
-    <string name="espera_permiso">Claude espera tu respuesta</string>
-    <string name="detener">Detener (Esc)</string>
+    <string name="tagline">Tus sesiones de Claude, desde el cel</string>
+    <string name="pairing_code">Código de vinculación</string>
+    <string name="pair">Vincular este cel</string>
+    <string name="pair_help">Escribe el código de un solo uso que te dieron. Vence en 10 minutos.</string>
+    <string name="unlock">Desbloquear</string>
+    <string name="unlock_help">Usa tu huella o el PIN de tu cel.</string>
+    <string name="check_update">Buscar actualización</string>
+    <string name="unpair">Desvincular este cel</string>
+    <string name="no_sessions">No hay sesiones abiertas en las laptops.</string>
+    <string name="write_hint">Escríbele a Claude…</string>
+    <string name="send">Enviar</string>
+    <string name="waiting_answer">Claude espera tu respuesta</string>
+    <string name="stop">Detener (Esc)</string>
+    <string name="cancel">Cancelar (Esc)</string>
+    <string name="sending_answer">Enviando tu respuesta…</string>
+    <string name="option">%1$s. %2$s</string>
 </resources>

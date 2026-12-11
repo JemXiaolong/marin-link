@@ -1,5 +1,5 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
@@ -19,8 +19,8 @@ android {
         applicationId = "mx.xiuman.marinlink"
         minSdk = 30
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.3.1"
+        versionCode = 6
+        versionName = "0.3.2"
         buildConfigField("String", "API_BASE", "\"https://agromarin.mx/marin-link/api\"")
     }
 

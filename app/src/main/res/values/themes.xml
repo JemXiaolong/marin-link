@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.MarinLink" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/x_verde</item>
-        <item name="colorOnPrimary">@color/texto_usuario</item>
+        <item name="colorOnPrimary">@color/on_bubble_user</item>
         <item name="colorSecondary">@color/x_cielo</item>
         <item name="colorTertiary">@color/x_neon</item>
         <item name="android:colorBackground">@color/x_noche_deep</item>

@@ -11,15 +11,13 @@ import android.widget.Toast
 import androidx.core.content.IntentCompat
 import androidx.core.content.edit
 import androidx.core.content.pm.PackageInfoCompat
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
-import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.Request
+import org.json.JSONObject
 
 /** What tools/release.sh publishes beside the APK in each GitHub release. */
 data class UpdateManifest(
@@ -27,7 +25,7 @@ data class UpdateManifest(
     val versionName: String,
     val apk: String,
     val sha256: String,
-    val size: Long,
+    val size: Long
 ) {
     companion object {
         private val SHA256 = Regex("[0-9a-f]{64}")
@@ -40,16 +38,12 @@ data class UpdateManifest(
                 json.getString("version_name"),
                 json.getString("apk"),
                 json.getString("sha256"),
-                json.getLong("size"),
+                json.getLong("size")
             )
         }.getOrNull()?.takeIf {
             it.versionCode > 0 && it.size > 0 && SHA256.matches(it.sha256) &&
                 APK_NAME.matches(it.apk) && ".." !in it.apk
         }
-
-        fun toJson(m: UpdateManifest): String = JSONObject()
-            .put("version_code", m.versionCode).put("version_name", m.versionName)
-            .put("apk", m.apk).put("sha256", m.sha256).put("size", m.size).toString()
     }
 }
 
@@ -68,7 +62,7 @@ class Updater(context: Context) {
 
     /** The newer release, or null when this build is the latest; IOException when the feed is unreachable. */
     suspend fun check(): UpdateManifest? = withContext(Dispatchers.IO) {
-        val body = http.newCall(Request.Builder().url(LATEST + MANIFEST).build()).execute().use {
+        val body = Api.http.newCall(Request.Builder().url(LATEST + MANIFEST).build()).execute().use {
             if (!it.isSuccessful) throw IOException("HTTP ${it.code}")
             it.body.string()
         }
@@ -85,7 +79,7 @@ class Updater(context: Context) {
         val apk = File(folder, manifest.apk)
         try {
             val digest = MessageDigest.getInstance("SHA-256")
-            http.newCall(Request.Builder().url(LATEST + manifest.apk).build()).execute().use { response ->
+            Api.http.newCall(Request.Builder().url(LATEST + manifest.apk).build()).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                 response.body.byteStream().use { input ->
                     apk.outputStream().use { output ->
@@ -128,8 +122,10 @@ class Updater(context: Context) {
                 session.fsync(out)
             }
             val status = PendingIntent.getBroadcast(
-                context, id, Intent(context, UpdateReceiver::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+                context,
+                id,
+                Intent(context, UpdateReceiver::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             )
             session.commit(status.intentSender)
         }
@@ -141,12 +137,6 @@ class Updater(context: Context) {
         private const val PREFS = "updates"
         private const val KEY_CHECKED_AT = "checked_at"
         private const val CHECK_EVERY_MILLIS = 3L * 60 * 60 * 1000
-
-        private val http = OkHttpClient.Builder()
-            .followRedirects(true)
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
-            .build()
     }
 }
 
@@ -157,9 +147,14 @@ class UpdateReceiver : BroadcastReceiver() {
             PackageInstaller.STATUS_PENDING_USER_ACTION ->
                 IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
                     ?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+
             PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_ABORTED -> Unit
+
             else -> {
-                Log.w("UpdateReceiver", "Update not installed: $status ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
+                Log.w(
+                    "UpdateReceiver",
+                    "Update not installed: $status ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}"
+                )
                 Toast.makeText(context, "No se pudo instalar la actualización.", Toast.LENGTH_LONG).show()
             }
         }
@@ -172,7 +167,7 @@ class ReplacedReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         runCatching {
             context.startActivity(
-                Intent(context, LoginActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                Intent(context, LoginActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         }
     }

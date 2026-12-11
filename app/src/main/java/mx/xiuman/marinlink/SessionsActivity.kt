@@ -15,7 +15,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import mx.xiuman.marinlink.databinding.ActivitySessionsBinding
-import mx.xiuman.marinlink.databinding.ItemEquipoBinding
+import mx.xiuman.marinlink.databinding.ItemHostBinding
 import mx.xiuman.marinlink.databinding.ItemSessionBinding
 import org.json.JSONObject
 
@@ -34,8 +34,8 @@ class SessionsActivity : LockedActivity() {
         setContentView(ui.root)
         ui.toolbar.subtitle = api.userName
         ui.toolbar.menu.add(0, 1, 0, "Nueva sesión de Claude")
-        ui.toolbar.menu.add(0, 3, 1, getString(R.string.buscar_actualizacion))
-        ui.toolbar.menu.add(0, 2, 2, getString(R.string.desvincular))
+        ui.toolbar.menu.add(0, 3, 1, getString(R.string.check_update))
+        ui.toolbar.menu.add(0, 2, 2, getString(R.string.unpair))
         ui.toolbar.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> askNewSession()
@@ -45,8 +45,8 @@ class SessionsActivity : LockedActivity() {
             true
         }
         updates.check(manual = false)
-        ui.lista.layoutManager = LinearLayoutManager(this)
-        ui.lista.adapter = adapter
+        ui.list.layoutManager = LinearLayoutManager(this)
+        ui.list.adapter = adapter
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
@@ -59,7 +59,7 @@ class SessionsActivity : LockedActivity() {
 
     private fun askUnpair() {
         MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.desvincular)
+            .setTitle(R.string.unpair)
             .setMessage("Para volver a entrar vas a necesitar un código nuevo.")
             .setPositiveButton("Desvincular") { _, _ ->
                 lifecycleScope.launch {
@@ -99,7 +99,7 @@ class SessionsActivity : LockedActivity() {
             }
             hosts = seen
             adapter.submit(rows)
-            ui.vacio.isVisible = rows.none { it is Row.Session }
+            ui.empty.isVisible = rows.none { it is Row.Session }
         } catch (e: ApiException) {
             if (e.code == 401) {
                 lock()
@@ -131,18 +131,12 @@ class SessionsActivity : LockedActivity() {
             .show()
     }
 
-    private fun openChat(host: String, label: String, session: String, name: String) {
-        startActivity(
-            Intent(this, ChatActivity::class.java)
-                .putExtra("equipo", host)
-                .putExtra("etiqueta", label)
-                .putExtra("sesion", session)
-                .putExtra("nombre", name),
-        )
-    }
+    private fun openChat(host: String, label: String, session: String, name: String) =
+        startActivity(ChatActivity.intent(this, host, label, session, name))
 
     private sealed interface Row {
         data class Header(val title: String) : Row
+
         data class Session(val host: String, val label: String, val data: JSONObject) : Row
     }
 
@@ -161,7 +155,7 @@ class SessionsActivity : LockedActivity() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             val inflater = LayoutInflater.from(parent.context)
             return if (viewType == 0) {
-                object : RecyclerView.ViewHolder(ItemEquipoBinding.inflate(inflater, parent, false).root) {}
+                object : RecyclerView.ViewHolder(ItemHostBinding.inflate(inflater, parent, false).root) {}
             } else {
                 object : RecyclerView.ViewHolder(ItemSessionBinding.inflate(inflater, parent, false).root) {}
             }
@@ -169,19 +163,20 @@ class SessionsActivity : LockedActivity() {
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             when (val row = rows[position]) {
-                is Row.Header -> ItemEquipoBinding.bind(holder.itemView).titulo.text = row.title
+                is Row.Header -> ItemHostBinding.bind(holder.itemView).title.text = row.title
+
                 is Row.Session -> {
                     val b = ItemSessionBinding.bind(holder.itemView)
                     val s = row.data
                     val name = s.optString("nombre")
                     val state = s.optString("estado")
-                    b.nombre.text = name
+                    b.name.text = name
                     b.avatar.text = row.label.take(1)
-                    b.ultimo.text = s.optString("ultimo")
-                    b.estado.text = Format.state(state)
-                    b.estado.setTextColor(Format.stateColor(this@SessionsActivity, state))
-                    b.punto.background.setTint(Format.stateColor(this@SessionsActivity, state))
-                    b.hora.text = if (s.isNull("actividad")) "" else Format.epoch(s.getLong("actividad"))
+                    b.lastMessage.text = s.optString("ultimo")
+                    b.state.text = Format.state(state)
+                    b.state.setTextColor(Format.stateColor(this@SessionsActivity, state))
+                    b.dot.background.setTint(Format.stateColor(this@SessionsActivity, state))
+                    b.time.text = if (s.isNull("actividad")) "" else Format.epoch(s.getLong("actividad"))
                     b.root.setOnClickListener { openChat(row.host, row.label, s.getString("tmux"), name) }
                 }
             }

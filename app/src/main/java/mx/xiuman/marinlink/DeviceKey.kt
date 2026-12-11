@@ -10,7 +10,6 @@ import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.security.keystore.StrongBoxUnavailableException
 import android.util.Base64
-import kotlinx.coroutines.suspendCancellableCoroutine
 import java.security.GeneralSecurityException
 import java.security.KeyPairGenerator
 import java.security.KeyStore
@@ -20,6 +19,7 @@ import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** The unlock did not happen; [lost] when the key is gone for good and the phone must be paired again. */
 class UnlockException(message: String, val lost: Boolean = false) : Exception(message)
@@ -61,10 +61,10 @@ object DeviceKey {
                     .setUserAuthenticationRequired(true)
                     .setUserAuthenticationParameters(
                         0, // every signature
-                        KeyProperties.AUTH_BIOMETRIC_STRONG or KeyProperties.AUTH_DEVICE_CREDENTIAL,
+                        KeyProperties.AUTH_BIOMETRIC_STRONG or KeyProperties.AUTH_DEVICE_CREDENTIAL
                     )
                     .setIsStrongBoxBacked(strongBox)
-                    .build(),
+                    .build()
             )
             generateKeyPair()
         }
@@ -103,7 +103,7 @@ object DeviceKey {
                         override fun onAuthenticationError(code: Int, text: CharSequence) {
                             if (cont.isActive) cont.resumeWithException(UnlockException(text.toString()))
                         }
-                    },
+                    }
                 )
         }
 }

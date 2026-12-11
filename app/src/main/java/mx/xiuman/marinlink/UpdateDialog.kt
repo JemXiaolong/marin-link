@@ -1,15 +1,15 @@
 package mx.xiuman.marinlink
 
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import kotlinx.coroutines.launch
 import java.io.IOException
+import kotlinx.coroutines.launch
 
 /** The update offer and its download, for any screen: it needs neither a pairing nor a session. */
 class UpdateDialog(private val activity: AppCompatActivity) {
@@ -45,7 +45,7 @@ class UpdateDialog(private val activity: AppCompatActivity) {
         if (!updater.canInstall()) {
             toast("Permite instalar apps de Marin Link y vuelve a buscar la actualización.")
             activity.startActivity(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).setData(Uri.parse("package:${activity.packageName}")),
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).setData("package:${activity.packageName}".toUri())
             )
             return
         }

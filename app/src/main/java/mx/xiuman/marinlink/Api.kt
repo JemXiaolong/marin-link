@@ -3,6 +3,9 @@ package mx.xiuman.marinlink
 import android.app.Activity
 import android.content.Context
 import android.os.Build
+import androidx.core.content.edit
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -10,8 +13,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
-import java.io.IOException
-import java.util.concurrent.TimeUnit
 
 /** Error the API answered (or a network failure), with the message to show as is. */
 class ApiException(val code: Int, message: String) : Exception(message)
@@ -22,7 +23,7 @@ class Api(context: Context) {
     private val json = "application/json; charset=utf-8".toMediaType()
 
     init {
-        if (prefs.contains("token")) prefs.edit().clear().apply() // up to 0.2.0: password login
+        if (prefs.contains("token")) prefs.edit { clear() } // up to 0.2.0: password login
     }
 
     val device: String? get() = prefs.getString("dispositivo", null)
@@ -36,9 +37,12 @@ class Api(context: Context) {
             "/vincular",
             JSONObject().put("codigo", code).put("llave", key).put("firma", signature)
                 .put("modelo", "${Build.MANUFACTURER} ${Build.MODEL}"),
-            auth = false,
+            auth = false
         )
-        prefs.edit().putString("dispositivo", res.getString("dispositivo")).putString("nombre", res.getString("nombre")).apply()
+        prefs.edit {
+            putString("dispositivo", res.getString("dispositivo"))
+            putString("nombre", res.getString("nombre"))
+        }
     }
 
     suspend fun unlock(activity: Activity) {
@@ -50,7 +54,7 @@ class Api(context: Context) {
                 "POST",
                 "/abrir",
                 JSONObject().put("dispositivo", id).put("reto", challenge).put("firma", signature),
-                auth = false,
+                auth = false
             )
             Session.open(res.getString("token"), res.getLong("segundos"))
         } catch (e: ApiException) {
@@ -67,7 +71,7 @@ class Api(context: Context) {
 
     fun forget() {
         Session.close()
-        prefs.edit().clear().apply()
+        prefs.edit { clear() }
         DeviceKey.delete()
     }
 
@@ -111,7 +115,8 @@ class Api(context: Context) {
         }
 
     companion object {
-        private val http = OkHttpClient.Builder()
+        /** One connection pool for the API and the updates. */
+        val http: OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(45, TimeUnit.SECONDS)
             .build()
