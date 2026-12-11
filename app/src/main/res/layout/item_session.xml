@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingHorizontal="16dp" android:paddingVertical="12dp"
+    android:background="?attr/selectableItemBackground">
+    <FrameLayout android:layout_width="52dp" android:layout_height="52dp">
+        <TextView android:id="@+id/avatar" android:layout_width="52dp" android:layout_height="52dp"
+            android:background="@drawable/bg_avatar" android:gravity="center"
+            android:textColor="@color/x_verde" android:textSize="18sp" android:textStyle="bold" />
+        <View android:id="@+id/punto" android:layout_width="14dp" android:layout_height="14dp"
+            android:layout_gravity="bottom|end" android:background="@drawable/bg_punto" />
+    </FrameLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView android:id="@+id/nombre" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:ellipsize="end" android:maxLines="1" android:textColor="@color/x_mineral"
+                android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/hora" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginStart="8dp"
+                android:textColor="@color/x_muted" android:textSize="12sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/estado" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginTop="2dp"
+            android:textSize="12sp" android:textStyle="bold" />
+        <TextView android:id="@+id/ultimo" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="2dp"
+            android:ellipsize="end" android:maxLines="2" android:textColor="@color/x_muted"
+            android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>

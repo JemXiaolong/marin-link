@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MarinLink" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/x_verde</item>
+        <item name="colorOnPrimary">@color/texto_usuario</item>
+        <item name="colorSecondary">@color/x_cielo</item>
+        <item name="colorTertiary">@color/x_neon</item>
+        <item name="android:colorBackground">@color/x_noche_deep</item>
+        <item name="colorSurface">@color/x_noche_deep</item>
+        <item name="colorSurfaceContainer">@color/x_noche</item>
+        <item name="colorSurfaceContainerHigh">@color/x_noche</item>
+        <item name="colorOnSurface">@color/x_mineral</item>
+        <item name="colorOnSurfaceVariant">@color/x_muted</item>
+        <item name="android:statusBarColor">@color/x_noche_deep</item>
+        <item name="android:navigationBarColor">@color/x_noche_deep</item>
+    </style>
+</resources>

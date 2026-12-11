@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Marin Link</string>
+    <string name="login_sub">Tus sesiones de Claude, desde el cel</string>
+    <string name="login_user">Usuario de Odoo</string>
+    <string name="login_pass">Contraseña</string>
+    <string name="login_go">Entrar</string>
+    <string name="sesiones">Sesiones</string>
+    <string name="salir">Cerrar sesión</string>
+    <string name="sin_sesiones">No hay sesiones abiertas en las laptops.</string>
+    <string name="escribe">Escríbele a Claude…</string>
+    <string name="enviar">Enviar</string>
+    <string name="espera_permiso">Claude espera tu respuesta</string>
+    <string name="detener">Detener (Esc)</string>
+</resources>
